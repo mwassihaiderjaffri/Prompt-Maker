@@ -10,7 +10,7 @@ import { UpsellModal } from './components/UpsellModal';
 import { useSpeechRecognition } from './hooks/useSpeechRecognition';
 import { useRouter } from './context/RouterContext';
 import { useAuth } from './context/AuthContext';
-import { getApiUrl } from './config';
+import { getApiUrl, safeParseJson } from './config';
 import { PanelLeft, AlertCircle, ShieldAlert, Crown, Zap } from 'lucide-react';
 
 export default function App() {
@@ -64,7 +64,7 @@ export default function App() {
     try {
       const res = await fetch(getApiUrl('/api/history'));
       if (res.ok) {
-        const data = await res.json();
+        const data = await safeParseJson(res);
         setHistory(data);
       }
     } catch (err) {
@@ -105,7 +105,7 @@ export default function App() {
         }),
       });
 
-      const data = await res.json();
+      const data = await safeParseJson(res);
 
       if (!res.ok) {
         if (res.status === 429 || data.limitReached) {

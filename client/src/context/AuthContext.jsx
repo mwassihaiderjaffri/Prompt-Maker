@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { getApiUrl } from '../config';
+import { getApiUrl, safeParseJson } from '../config';
 
 const AuthContext = createContext();
 
@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ email, password }),
     });
 
-    const data = await res.json();
+    const data = await safeParseJson(res);
     if (!res.ok) {
       throw new Error(data.error || 'Login failed');
     }
@@ -55,7 +55,7 @@ export function AuthProvider({ children }) {
       body: JSON.stringify({ name, email, password }),
     });
 
-    const data = await res.json();
+    const data = await safeParseJson(res);
     if (!res.ok) {
       throw new Error(data.error || 'Registration failed');
     }
