@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Check, Zap, Shield, Crown, ArrowRight } from 'lucide-react';
+import { getApiUrl } from '../config';
 
 export function UpsellModal({ isOpen, onClose, sessionId, onUpgraded }) {
   const [isUpgrading, setIsUpgrading] = useState(false);
@@ -10,7 +11,7 @@ export function UpsellModal({ isOpen, onClose, sessionId, onUpgraded }) {
   const handleUpgrade = async () => {
     setIsUpgrading(true);
     try {
-      const res = await fetch('/api/session/upgrade', {
+      const res = await fetch(getApiUrl('/api/session/upgrade'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),

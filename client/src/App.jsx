@@ -10,6 +10,7 @@ import { UpsellModal } from './components/UpsellModal';
 import { useSpeechRecognition } from './hooks/useSpeechRecognition';
 import { useRouter } from './context/RouterContext';
 import { useAuth } from './context/AuthContext';
+import { getApiUrl } from './config';
 import { PanelLeft, AlertCircle, ShieldAlert, Crown, Zap } from 'lucide-react';
 
 export default function App() {
@@ -61,7 +62,7 @@ export default function App() {
   // Fetch conversion history from server
   const fetchHistory = async () => {
     try {
-      const res = await fetch('/api/history');
+      const res = await fetch(getApiUrl('/api/history'));
       if (res.ok) {
         const data = await res.json();
         setHistory(data);
@@ -92,7 +93,7 @@ export default function App() {
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      const res = await fetch('/api/generate-prompt', {
+      const res = await fetch(getApiUrl('/api/generate-prompt'), {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -147,7 +148,7 @@ export default function App() {
 
   const handleSaveEdit = async (id, newContent) => {
     try {
-      const res = await fetch(`/api/history/${id}`, {
+      const res = await fetch(getApiUrl(`/api/history/${id}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ edited_output: newContent }),
@@ -181,7 +182,7 @@ export default function App() {
 
   const handleDeleteEntry = async (id) => {
     try {
-      const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+      const res = await fetch(getApiUrl(`/api/history/${id}`), { method: 'DELETE' });
       if (res.ok) {
         if (activeConversion?.id === id) {
           handleNewPrompt();
@@ -196,7 +197,7 @@ export default function App() {
   const handleClearAllHistory = async () => {
     if (!window.confirm('Are you sure you want to clear all conversion history?')) return;
     try {
-      const res = await fetch('/api/history', { method: 'DELETE' });
+      const res = await fetch(getApiUrl('/api/history'), { method: 'DELETE' });
       if (res.ok) {
         handleNewPrompt();
         setHistory([]);

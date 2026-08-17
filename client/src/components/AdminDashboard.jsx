@@ -26,6 +26,8 @@ import {
   ChevronRight,
   Filter,
 } from 'lucide-react';
+import { useRouter } from '../context/RouterContext';
+import { getApiUrl } from '../config';
 
 export function AdminDashboard() {
   const [token, setToken] = useState(() => localStorage.getItem('jaffri_admin_token') || '');
@@ -74,7 +76,7 @@ export function AdminDashboard() {
     setIsLoadingData(true);
     setDataError('');
     try {
-      const res = await fetch('/api/admin/overview', {
+      const res = await fetch(getApiUrl('/api/admin/overview'), {
         headers: {
           Authorization: `Bearer ${activeToken}`,
         },
@@ -110,7 +112,7 @@ export function AdminDashboard() {
     setIsLoggingIn(true);
 
     try {
-      const res = await fetch('/api/admin/login', {
+      const res = await fetch(getApiUrl('/api/admin/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: usernameInput, password: passwordInput }),
@@ -146,7 +148,7 @@ export function AdminDashboard() {
       if (geminiKeyInput.trim()) payload.geminiApiKey = geminiKeyInput.trim();
       if (openaiKeyInput.trim()) payload.openaiApiKey = openaiKeyInput.trim();
 
-      const res = await fetch('/api/admin/settings', {
+      const res = await fetch(getApiUrl('/api/admin/settings'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -181,7 +183,7 @@ export function AdminDashboard() {
     if (!window.confirm('Are you sure you want to delete this conversion entry?')) return;
 
     try {
-      const res = await fetch(`/api/admin/conversions/${id}`, {
+      const res = await fetch(getApiUrl(`/api/admin/conversions/${id}`), {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -213,7 +215,7 @@ export function AdminDashboard() {
     setSelectedUserForHistory(userObj);
     setIsLoadingUserHistory(true);
     try {
-      const res = await fetch(`/api/admin/users/${userObj.id}/conversions`, {
+      const res = await fetch(getApiUrl(`/api/admin/users/${userObj.id}/conversions`), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -233,7 +235,7 @@ export function AdminDashboard() {
 
   const handleChangeUserRole = async (userId, newRole) => {
     try {
-      const res = await fetch(`/api/admin/users/${userId}/role`, {
+      const res = await fetch(getApiUrl(`/api/admin/users/${userId}/role`), {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -255,7 +257,7 @@ export function AdminDashboard() {
   const handleDeleteUser = async (userId) => {
     if (!window.confirm('Are you sure you want to delete this user account and all their prompt history?')) return;
     try {
-      const res = await fetch(`/api/admin/users/${userId}`, {
+      const res = await fetch(getApiUrl(`/api/admin/users/${userId}`), {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${token}`,
