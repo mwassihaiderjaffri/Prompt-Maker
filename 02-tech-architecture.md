@@ -1,29 +1,43 @@
 # System Architecture & Tech Stack — Jaffri Prompter / Prompt Maker
 
-## 1. Split Deployment Architecture Overview
-To guarantee reliable persistence of SQLite data and zero serverless filesystem truncation, Jaffri Prompter operates on a decoupled 2-tier hosting topology:
+## 1. Unified Vercel Full-Stack Architecture
+Jaffri Prompter operates on a unified single-repository full-stack architecture deployable natively on Vercel:
 
 ```
-+------------------------------------+        HTTPS CORS        +-----------------------------------+
-|         VERCEL FRONTEND            |  =====================>  |          RENDER BACKEND           |
-| (Static React 19 + Vite Bundle)    |                          | (Node.js + Express + Persistent)  |
-|  - URL: jaffriprompter.vercel.app  |  <=====================  |  - Persistent Disk: /data         |
-|  - Env: VITE_API_BASE_URL          |   JSON APIs & JWT Tokens |  - Database: voiceprompt.db       |
-+------------------------------------+                          +-----------------------------------+
++-------------------------------------------------------------------------+
+|                        VERCEL DEPLOYMENT PLATFORM                        |
+|                                                                         |
+|  +--------------------------------+   +------------------------------+  |
+|  |       REACT 19 VITE UI         |   |   VERCEL SERVERLESS FUNCTION |  |
+|  |  (Static Bundle: client/dist)  |   |    (Express API: api/index)  |  |
+|  |  - Path: / (SPA catch-all)     |   |    - Path: /api/*            |  |
+|  +--------------------------------+   +------------------------------+  |
++-----------------------------------|-------------------------------------+
+                                    |
+                       LibSQL / Turso Cloud Connection
+                                    |
+                                    v
+                  +-----------------------------------+
+                  |   TURSO CLOUD SQLITE DATABASE     |
+                  |  - Tables: conversions, users,    |
+                  |    admin_users, prompt_sessions   |
+                  +-----------------------------------+
 ```
 
-- **Frontend Tier (Vercel):** High-performance static web application built with React 19 + Vite + Tailwind CSS. Served globally via Vercel Edge CDN. Configured with `VITE_API_BASE_URL` pointing to the Render backend URL.
-- **Backend Tier (Render Web Service + Persistent Disk):** Persistent, long-running Node.js/Express service. Mounts a **Render Persistent Disk** (e.g., at `/data/voiceprompt.db` or `./voiceprompt.db`) to ensure the SQLite database file persists safely across container restarts, deploys, and updates.
+- **Frontend:** React 19 + Vite + Tailwind CSS v4. Compiled to `client/dist` and served statically by Vercel Edge CDN. SPA routes (`/`, `/settings`, `/privacy`, `/admin`) are served via `client/dist/index.html`.
+- **Backend / API:** Serverless Node.js Express application mounted at `api/index.js`. Handles all `/api/*` routes natively on Vercel serverless environment.
+- **Database Abstraction (`server/db/db.js`):**
+  - **Production (Vercel):** Connects to Turso Cloud SQLite (`@libsql/client`) via `TURSO_DATABASE_URL`, persisting all user accounts, admin sessions, history, and prompt conversions across serverless invocations.
+  - **Local Development:** Automatically falls back to local `voiceprompt.db` file when `TURSO_DATABASE_URL` is omitted.
 
-## 2. Environment Variables & Security
-- **Vercel Frontend Environment Variables:**
-  - `VITE_API_BASE_URL`: Public HTTPS URL of the backend service (e.g. `https://prompt-maker-backend.onrender.com`).
-- **Render Backend Environment Variables:**
-  - `GEMINI_API_KEY`: Server-side Google Gemini AI API key.
-  - `OPENAI_API_KEY`: Server-side OpenAI API key.
-  - `JWT_SECRET`: Crypto secret used for user & admin JWT verification.
-  - `FRONTEND_URL`: Allowed CORS origin (e.g. `https://jaffriprompter.vercel.app`).
-  - `NODE_ENV`: Set to `production`.
+## 2. Environment Variables
+- `GEMINI_API_KEY`: Server-side Google Gemini AI API key.
+- `OPENAI_API_KEY`: Server-side OpenAI API key.
+- `JWT_SECRET`: Crypto secret used for user & admin JWT verification.
+- `TURSO_DATABASE_URL`: Turso Cloud SQLite connection URL (e.g. `libsql://...turso.io`).
+- `TURSO_AUTH_TOKEN`: Turso Cloud SQLite authentication token.
+- `ADMIN_USERNAME`: Default admin username (`admin`).
+- `ADMIN_PASSWORD`: Default admin password (`admin123`).
 
 ## 3. Database Schema
 ```sql
